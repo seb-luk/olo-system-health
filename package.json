@@ -1,0 +1,56 @@
+{
+  "name": "olo-system-health",
+  "version": "0.1.0",
+  "description": "Knows whether an app can take requests: state, setups that run once, checks, and reports for liveness and readiness probes",
+  "license": "MIT",
+  "author": "Sebastian Luksic",
+  "keywords": [
+    "health",
+    "healthcheck",
+    "readiness",
+    "liveness",
+    "kubernetes",
+    "probe"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/seb-luk/olo-system-health.git"
+  },
+  "bugs": {
+    "url": "https://github.com/seb-luk/olo-system-health/issues"
+  },
+  "homepage": "https://github.com/seb-luk/olo-system-health#readme",
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.lib.json && tsc -p tsconfig.spec.json"
+  },
+  "dependencies": {
+    "olo-logger": "^0.2.0",
+    "olo-shutdown": "^0.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@vitest/coverage-v8": "~4.1.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.0",
+    "vite-plugin-dts": "~4.5.0",
+    "vitest": "^4.1.11"
+  }
+}

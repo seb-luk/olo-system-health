@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*.ts", "../olo-shutdown/src/globals.d.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}
