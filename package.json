@@ -1,6 +1,6 @@
 {
   "name": "olo-system-health",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Knows whether an app can take requests: state, setups that run once, checks, and reports for liveness and readiness probes",
   "license": "MIT",
   "author": "Sebastian Luksic",
