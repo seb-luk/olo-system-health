@@ -22,7 +22,7 @@ export type CheckResult = 'passed' | 'failed' | 'timedOut';
 
 /** The answer for a probe. It has no error texts, because the endpoints are often public. */
 export type HealthReport = Readonly<{
-  /** `200` if the probe passed, `503` if not. */
+  /** `200` if the probe passed, also if a check failed that isn't critical, and `503` if not. */
   status: 200 | 503;
   state: HealthState;
   /** The result of each check, only for `ready`, while the state is `ready` and checks are registered. */
@@ -56,6 +56,11 @@ export interface CheckOptions {
   timeout?: number;
   /** Milliseconds its result is reused for. */
   maxAge?: number;
+  /**
+   * If `false`, the app can do without what is checked: a failure is in the report, but the app stays ready.
+   * Default: `true`.
+   */
+  critical?: boolean;
 }
 
 /** What `createHealth` returns. The app creates one and passes it on. */

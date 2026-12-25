@@ -50,7 +50,7 @@ health.ready();
 | State | When | `live` | `ready` |
 | --- | --- | --- | --- |
 | `starting` | From `createHealth` until `ready()` | 200 | 503 |
-| `ready` | After `ready()` | 200 | 200 if every check passes |
+| `ready` | After `ready()` | 200 | 200 if every critical check passes |
 | `stopping` | While the shutdown runs, however it started | 200 | 503 |
 | `failed` | After `fail()`, or when a critical setup fails | 503 | 503 |
 
@@ -84,7 +84,9 @@ const remove = health.check('neo4j', () => neo4j.verify(), { timeout: 1_000 });
 
 - **A check that throws or rejects fails.** One that takes longer than `timeout` is `timedOut`.
 - **Checks run only for the probe `ready`,** when a probe asks for them, and never in the background. A result is reused for `maxAge`, and probes that arrive while a check runs share its result.
-- **A failing check makes the app not ready, but not failed.** The database may come back, and restarting the app wouldn't help. The probe `live` never runs checks.
+- **A failing check makes the app not ready, but not failed.** The database may come back, and restarting the app wouldn't help.
+- **With `critical: false`, the app stays ready** when the check fails, and the report still shows it. Use it for something that the app can do without, such as a search engine.
+- **The probe `live` never runs checks.**
 - **Each check has its own name.** A second check with the same name throws a `TypeError`. The returned function removes the check.
 
 ## Probes and routes

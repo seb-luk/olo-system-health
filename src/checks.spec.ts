@@ -53,6 +53,28 @@ describe('probe ready with checks', () => {
     });
   });
 
+  it('stays ready when only a check fails that is not critical', async () => {
+    const health = readyHealth({ timeout: 100, maxAge: 0 });
+    let neo4j = () => {};
+    health.check('neo4j', () => neo4j(), { critical: true });
+    health.check('search', () => Promise.reject(new Error('down')), { critical: false });
+    health.check('slow', pending, { critical: false });
+    const probe = async () => {
+      const report = health.probe('ready');
+      await vi.advanceTimersByTimeAsync(100);
+      return report;
+    };
+    expect(await probe()).toEqual({
+      status: 200,
+      state: 'ready',
+      checks: { neo4j: 'passed', search: 'failed', slow: 'timedOut' },
+    });
+    neo4j = () => {
+      throw new Error('down');
+    };
+    expect(await probe()).toMatchObject({ status: 503, checks: { neo4j: 'failed', search: 'failed' } });
+  });
+
   it('marks a check that takes longer than the timeout as timedOut', async () => {
     const health = readyHealth({ timeout: 100 });
     health.check('slow', pending);

@@ -5,6 +5,7 @@ interface Entry {
   readonly fn: () => unknown;
   readonly timeout: number;
   readonly maxAge: number;
+  readonly critical: boolean;
   result?: CheckResult;
   /** When the last result arrived, from `Date.now()`. */
   at: number;
@@ -23,6 +24,7 @@ export function createChecks(logger: Logger, defaults: { readonly timeout: numbe
       fn,
       timeout: options.timeout ?? defaults.timeout,
       maxAge: options.maxAge ?? defaults.maxAge,
+      critical: options.critical ?? true,
       at: 0,
     };
     entries.set(name, entry);
@@ -74,12 +76,15 @@ export function createChecks(logger: Logger, defaults: { readonly timeout: numbe
     return entry.running;
   };
 
-  /** Runs every check that has no fresh result. `undefined` if no check is registered. */
-  const run = async (): Promise<Record<string, CheckResult> | undefined> => {
+  /** Runs every check that has no fresh result. `passed` ignores those that aren't critical. `undefined` if no check is registered. */
+  const run = async (): Promise<{ results: Record<string, CheckResult>; passed: boolean } | undefined> => {
     if (entries.size === 0) return undefined;
     const list = [...entries];
     const results = await Promise.all(list.map(([name, entry]) => get(name, entry)));
-    return Object.fromEntries(list.map(([name], index) => [name, results[index] ?? 'failed']));
+    return {
+      results: Object.fromEntries(list.map(([name], index) => [name, results[index] ?? 'failed'])),
+      passed: list.every(([, { critical }], index) => !critical || results[index] === 'passed'),
+    };
   };
 
   return { add, run };

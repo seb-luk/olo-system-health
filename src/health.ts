@@ -71,12 +71,12 @@ export function createHealth(options: HealthOptions = {}): HealthMonitor {
       return { status: current === 'failed' ? 503 : 200, state: current };
     }
     if (state() !== 'ready') return { status: 503, state: state() };
-    const results = await checks.run();
+    const checked = await checks.run();
     // The state may have changed while the checks ran.
     const current = state();
-    const passed = current === 'ready' && Object.values(results ?? {}).every((result) => result === 'passed');
-    if (current !== 'ready' || !results) return { status: passed ? 200 : 503, state: current };
-    return { status: passed ? 200 : 503, state: current, checks: results };
+    if (current !== 'ready') return { status: 503, state: current };
+    if (!checked) return { status: 200, state: current };
+    return { status: checked.passed ? 200 : 503, state: current, checks: checked.results };
   };
 
   const response = async (kind: ProbeKind): Promise<Response> => {
